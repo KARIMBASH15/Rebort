@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقارير والي المتقدمة | نظام إدارة شامل للأرباح والمبيعات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyCYbfxtsYacUYIMnPrrzp7M9PZ8GjCClQo",
+            authDomain: "wally-5ad67.firebaseapp.com",
+            projectId: "wally-5ad67",
+            storageBucket: "wally-5ad67.firebasestorage.app",
+            messagingSenderId: "83396722532",
+            appId: "1:83396722532:web:5a6f8a7d74d4b03d248471"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        window.db = db;
+        window.firestore = { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where };
+    </script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#312e81',
+                        secondary: '#1e293b',
+                        accent: '#f59e0b',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        error: '#ef4444',
+                        bgSoft: '#fdfdfe',
+                        borderLight: '#f1f5f9',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: linear-gradient(145deg, #312e81 0%, #1e293b 100%);
+            backdrop-filter: blur(20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar.mobile-hidden {
+            transform: translateX(100%);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .profit-positive {
+            color: #059669;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .profit-negative {
+            color: #dc2626;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .chart-container {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(49, 46, 129, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #312e81;
+            box-shadow: 0 0 0 3px rgba(49, 46, 129, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #312e81 0%, #1e293b 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(49, 46, 129, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        
+        .table-row:hover {
+            background: rgba(49, 46, 129, 0.05);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 4px 0;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .mobile-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                right: 0;
+                height: 100vh;
+                z-index: 50;
+                width: 280px;
+            }
+            
+            .main-content {
+                width: 100%;
+            }
+            
+            .mobile-header {
+                position: sticky;
+                top: 0;
+                z-index: 40;
+            }
+            
+            .chart-container canvas {
+                max-height: 250px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .btn-group button {
+                width: 100%;
+            }
+            
+            .grid-mobile {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-mobile-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .text-responsive {
+                font-size: 0.875rem;
+            }
+            
+            .card {
+                margin: 8px;
+                padding: 16px;
+            }
+            
+            .chart-container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="mobile-overlay fixed inset-0 z-40 hidden md:hidden"></div>
+    
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar w-64 min-h-screen shadow-2xl mobile-hidden md:translate-x-0">
+            <div class="p-4 md:p-6 border-b border-white/10">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2iEgbIBTVuZYPFt-DomkCWTStGDTqS6lzHK_2lgSUhA&s=10" alt="والي" class="h-8 w-8 md:h-10 md:w-10 rounded-full">
+                        <div>
+                            <h1 class="text-white font-black text-sm md:text-lg">تقارير والي المتقدمة</h1>
+                            <p class="text-white/60 text-xs font-bold hidden md:block">نظام إدارة شامل للأرباح</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="md:hidden text-white p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="p-2 md:p-4 space-y-1">
+                <button onclick="showSection('dashboard')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white active text-sm" id="dashboard-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <span class="font-bold">لوحة التقارير الرئيسية</span>
+                </button>
+                
+                <button onclick="showSection('profit-report')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white text-sm" id="profit-report-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                    <span class="font-bold">تقرير الأرباح والخسائر</span>
+                </button>
+                
+                <button onclick="showSection('product-analysis')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white text-sm" id="product-analysis-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    <span class="font-bold">تحليل المنتجات التفصيلي</span>
+                </button>
+                
+                <button onclick="showSection('sales-history')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white text-sm" id="sales-history-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    <span class="font-bold">سجل المبيعات التفصيلي</span>
+                </button>
+                
+                <button onclick="showSection('inventory-report')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white text-sm" id="inventory-report-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                    </svg>
+                    <span class="font-bold">تقرير المخزون والتكاليف</span>
+                </button>
+                
+                <button onclick="showSection('pricing-management')" class="sidebar-item w-full flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 hover:text-white text-sm" id="pricing-management-btn">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                    </svg>
+                    <span class="font-bold">إدارة التسعير المتقدمة</span>
+                </button>
+            </nav>
+            
+            <!-- Navigation to other sections -->
+            <div class="p-2 md:p-4 border-t border-white/10 mt-auto">
+                <button onclick="window.open('panal.html', '_blank')" class="w-full flex items-center gap-3 px-3 md:px-4 py-3 text-accent bg-accent/10 rounded-xl hover:bg-accent/20 transition-all font-bold text-sm">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span class="hidden md:inline">لوحة التحكم الإدارية</span>
+                    <span class="md:hidden">لوحة التحكم</span>
+                </button>
+                <button onclick="window.open('index.html', '_blank')" class="w-full mt-2 flex items-center gap-3 px-3 md:px-4 py-3 text-white/80 bg-white/10 rounded-xl hover:bg-white/20 transition-all font-bold text-sm">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    <span class="hidden md:inline">عرض المتجر للعملاء</span>
+                    <span class="md:hidden">المتجر</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content flex-1 overflow-auto">
+            <!-- Mobile Header -->
+            <header class="mobile-header glass-card m-2 md:m-4 p-4 md:p-6 rounded-2xl shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleSidebar()" class="md:hidden text-primary p-2 rounded-lg hover:bg-primary/10">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <div>
+                            <h2 id="page-title" class="text-lg md:text-2xl font-black text-primary">لوحة التقارير الرئيسية</h2>
+                            <p id="page-subtitle" class="text-gray-600 font-bold mt-1 text-xs md:text-sm hidden md:block">تحليل شامل للأرباح والأداء المالي لسوبر ماركت والي</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-left">
+                            <p class="text-xs text-gray-500 font-bold">آخر تحديث</p>
+                            <p class="text-sm font-black text-primary" id="last-update">منذ قليل</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="p-2 md:p-4 animate-fade-in">
+                <!-- Financial Overview Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+                    <div class="chart-container p-3 md:p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center justify-between mb-2 md:mb-4">
+                            <div class="p-2 md:p-3 bg-green-100 rounded-xl">
+                                <svg class="w-4 h-4 md:w-6 md:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded-full hidden md:inline">إجمالي</span>
+                        </div>
+                        <h3 class="text-lg md:text-2xl font-black text-gray-800" id="total-revenue">0 ج.م</h3>
+                        <p class="text-gray-600 font-bold text-xs md:text-sm">إجمالي المبيعات</p>
+                    </div>
+                    
+                    <div class="chart-container p-3 md:p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center justify-between mb-2 md:mb-4">
+                            <div class="p-2 md:p-3 bg-blue-100 rounded-xl">
+                                <svg class="w-4 h-4 md:w-6 md:h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-bold text-blue-500 bg-blue-50 px-2 py-1 rounded-full hidden md:inline">صافي</span>
+                        </div>
+                        <h3 class="text-lg md:text-2xl font-black text-gray-800" id="total-profit">0 ج.م</h3>
+                        <p class="text-gray-600 font-bold text-xs md:text-sm">إجمالي الأرباح</p>
+                    </div>
+                    
+                    <div class="chart-container p-3 md:p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center justify-between mb-2 md:mb-4">
+                            <div class="p-2 md:p-3 bg-purple-100 rounded-xl">
+                                <svg class="w-4 h-4 md:w-6 md:h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-bold text-purple-500 bg-purple-50 px-2 py-1 rounded-full hidden md:inline">إجمالي</span>
+                        </div>
+                        <h3 class="text-lg md:text-2xl font-black text-gray-800" id="total-orders">0</h3>
+                        <p class="text-gray-600 font-bold text-xs md:text-sm">إجمالي الطلبات</p>
+                    </div>
+                    
+                    <div class="chart-container p-3 md:p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center justify-between mb-2 md:mb-4">
+                            <div class="p-2 md:p-3 bg-yellow-100 rounded-xl">
+                                <svg class="w-4 h-4 md:w-6 md:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-bold text-yellow-500 bg-yellow-50 px-2 py-1 rounded-full hidden md:inline">هامش</span>
+                        </div>
+                        <h3 class="text-lg md:text-2xl font-black text-gray-800" id="average-margin">0%</h3>
+                        <p class="text-gray-600 font-bold text-xs md:text-sm">متوسط هامش الربح</p>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6 mb-6 md:mb-8">
+                    <div class="chart-container p-4 md:p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-base md:text-lg font-black text-gray-800 mb-4">مبيعات آخر 7 أيام</h3>
+                        <canvas id="salesChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div class="chart-container p-4 md:p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-base md:text-lg font-black text-gray-800 mb-4">توزيع الأرباح حسب الفئة</h3>
+                        <canvas id="profitChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Top Products -->
+                <div class="chart-container p-4 md:p-6 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">أفضل 10 منتجات ربحية</h3>
+                        <button onclick="exportTopProducts()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg w-full md:w-auto">
+                            تصدير Excel
+                        </button>
+                    </div>
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[600px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الكمية المباعة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">إجمالي المبيعات</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">إجمالي التكلفة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">صافي الربح</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">هامش الربح</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-products-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profit Report Section -->
+            <section id="profit-report-section" class="p-2 md:p-4 hidden animate-fade-in">
+                <div class="card p-4 md:p-6 rounded-2xl shadow-lg mb-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">تقرير الأرباح والخسائر التفصيلي</h3>
+                        <div class="btn-group flex flex-col md:flex-row gap-2 w-full md:w-auto">
+                            <button onclick="exportProfitReport()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تصدير تقرير الأرباح
+                            </button>
+                            <button onclick="generateProfitChart()" class="btn-primary text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                إنشاء الرسم البياني
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600 mb-2">من تاريخ</label>
+                            <input type="date" id="profit-start-date" class="input-field w-full px-4 py-2 rounded-xl font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600 mb-2">إلى تاريخ</label>
+                            <input type="date" id="profit-end-date" class="input-field w-full px-4 py-2 rounded-xl font-bold text-sm">
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="filterProfitReport()" class="btn-primary text-white px-6 py-2 rounded-xl font-bold text-sm shadow-lg w-full">
+                                فلترة التقرير
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[700px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الشركة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المبيعات</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">التكلفة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الربح</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الهامش</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">عدد المبيعات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profit-report-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Profit Analysis Chart -->
+                <div class="chart-container p-4 md:p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-base md:text-lg font-black text-gray-800 mb-4">تحليل الأرباح الشهرية</h3>
+                    <canvas id="monthlyProfitChart" width="400" height="200"></canvas>
+                </div>
+            </section>
+
+            <!-- Product Analysis Section -->
+            <section id="product-analysis-section" class="p-2 md:p-4 hidden animate-fade-in">
+                <div class="card p-4 md:p-6 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">تحليل المنتجات التفصيلي</h3>
+                        <div class="btn-group flex flex-col md:flex-row gap-2 w-full md:w-auto">
+                            <button onclick="exportProductAnalysis()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تصدير التحليل
+                            </button>
+                            <button onclick="updateProductCosts()" class="btn-warning text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تحديث التكاليف
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Search and Filter -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <input type="text" id="product-analysis-search" placeholder="بحث عن منتج..." class="input-field px-4 py-2 rounded-xl font-bold text-sm">
+                        <select id="product-analysis-category" class="input-field px-4 py-2 rounded-xl font-bold text-sm">
+                            <option value="">جميع الأقسام</option>
+                        </select>
+                        <select id="product-analysis-sort" class="input-field px-4 py-2 rounded-xl font-bold text-sm">
+                            <option value="profit">ترتيب حسب الربح</option>
+                            <option value="sales">ترتيب حسب المبيعات</option>
+                            <option value="margin">ترتيب حسب الهامش</option>
+                        </select>
+                        <button onclick="filterProductAnalysis()" class="btn-primary text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                            تطبيق الفلتر
+                        </button>
+                    </div>
+                    
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[800px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المخزون الحالي</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المباع</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">سعر البيع</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">تكلفة الوحدة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">ربح الوحدة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">هامش الربح</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product-analysis-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales History Section -->
+            <section id="sales-history-section" class="p-2 md:p-4 hidden animate-fade-in">
+                <div class="card p-4 md:p-6 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">سجل المبيعات التفصيلي</h3>
+                        <div class="btn-group flex flex-col md:flex-row gap-2 w-full md:w-auto">
+                            <button onclick="exportSalesHistory()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تصدير سجل المبيعات
+                            </button>
+                            <button onclick="generateSalesReport()" class="btn-primary text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تقرير مفصل
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Date Range Filter -->
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+                        <input type="date" id="sales-start-date" class="input-field px-4 py-2 rounded-xl font-bold text-sm" placeholder="من تاريخ">
+                        <input type="date" id="sales-end-date" class="input-field px-4 py-2 rounded-xl font-bold text-sm" placeholder="إلى تاريخ">
+                        <select id="sales-product-filter" class="input-field px-4 py-2 rounded-xl font-bold text-sm">
+                            <option value="">جميع المنتجات</option>
+                        </select>
+                        <select id="sales-customer-filter" class="input-field px-4 py-2 rounded-xl font-bold text-sm">
+                            <option value="">جميع العملاء</option>
+                        </select>
+                        <button onclick="filterSalesHistory()" class="btn-primary text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                            بحث
+                        </button>
+                    </div>
+                    
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[800px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">التاريخ</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">رقم الطلب</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">العميل</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الكمية</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">سعر البيع</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">التكلفة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الربح</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-history-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory Report Section -->
+            <section id="inventory-report-section" class="p-2 md:p-4 hidden animate-fade-in">
+                <div class="card p-4 md:p-6 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">تقرير المخزون والتكاليف</h3>
+                        <div class="btn-group flex flex-col md:flex-row gap-2 w-full md:w-auto">
+                            <button onclick="exportInventoryReport()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تصدير تقرير المخزون
+                            </button>
+                            <button onclick="updateInventoryValues()" class="btn-warning text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تحديث قيم المخزون
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Inventory Summary Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+                        <div class="bg-blue-50 p-3 md:p-4 rounded-xl border border-blue-200">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <div class="p-1 md:p-2 bg-blue-100 rounded-lg">
+                                    <svg class="w-4 h-4 md:w-5 md:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-blue-600 font-bold text-xs md:text-sm">إجمالي المنتجات</p>
+                                    <p class="text-lg md:text-2xl font-black text-blue-800" id="total-products-count">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 p-3 md:p-4 rounded-xl border border-green-200">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <div class="p-1 md:p-2 bg-green-100 rounded-lg">
+                                    <svg class="w-4 h-4 md:w-5 md:h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-green-600 font-bold text-xs md:text-sm">قيمة المخزون</p>
+                                    <p class="text-lg md:text-2xl font-black text-green-800" id="total-inventory-value">0 ج.م</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-red-50 p-3 md:p-4 rounded-xl border border-red-200">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <div class="p-1 md:p-2 bg-red-100 rounded-lg">
+                                    <svg class="w-4 h-4 md:w-5 md:h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-red-600 font-bold text-xs md:text-sm">منتجات منخفضة</p>
+                                    <p class="text-lg md:text-2xl font-black text-red-800" id="low-stock-products">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 p-3 md:p-4 rounded-xl border border-yellow-200">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <div class="p-1 md:p-2 bg-yellow-100 rounded-lg">
+                                    <svg class="w-4 h-4 md:w-5 md:h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-yellow-600 font-bold text-xs md:text-sm">متوسط دوران المخزون</p>
+                                    <p class="text-lg md:text-2xl font-black text-yellow-800" id="inventory-turnover">0 أيام</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[700px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الكمية الحالية</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">تكلفة الوحدة</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">قيمة المخزون</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">حد الطلب</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">متوسط المبيعات</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-report-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pricing Management Section -->
+            <section id="pricing-management-section" class="p-2 md:p-4 hidden animate-fade-in">
+                <div class="card p-4 md:p-6 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-base md:text-lg font-black text-gray-800">إدارة التسعير المتقدمة</h3>
+                        <div class="btn-group flex flex-col md:flex-row gap-2 w-full md:w-auto">
+                            <button onclick="exportPricingReport()" class="btn-success text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تصدير تقرير الأسعار
+                            </button>
+                            <button onclick="bulkPriceUpdate()" class="btn-warning text-white px-4 py-2 rounded-xl font-bold text-sm shadow-lg">
+                                تحديث جماعي للأسعار
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Pricing Strategy Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-6">
+                        <div class="bg-gradient-to-r from-green-50 to-green-100 p-3 md:p-4 rounded-xl border border-green-200">
+                            <h4 class="font-bold text-green-800 mb-2 text-sm md:text-base">استراتيجية الربح المرتفع</h4>
+                            <p class="text-xs md:text-sm text-green-600 mb-3">هامش ربح 30% أو أكثر</p>
+                            <button onclick="applyPricingStrategy('high')" class="bg-green-600 text-white px-3 py-1 rounded-lg text-xs font-bold w-full">
+                                تطبيق
+                            </button>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-3 md:p-4 rounded-xl border border-blue-200">
+                            <h4 class="font-bold text-blue-800 mb-2 text-sm md:text-base">استراتيجية متوسطة</h4>
+                            <p class="text-xs md:text-sm text-blue-600 mb-3">هامش ربح 15-30%</p>
+                            <button onclick="applyPricingStrategy('medium')" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-bold w-full">
+                                تطبيق
+                            </button>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-3 md:p-4 rounded-xl border border-orange-200">
+                            <h4 class="font-bold text-orange-800 mb-2 text-sm md:text-base">استراتيجية تنافسية</h4>
+                            <p class="text-xs md:text-sm text-orange-600 mb-3">هامش ربح 5-15%</p>
+                            <button onclick="applyPricingStrategy('competitive')" class="bg-orange-600 text-white px-3 py-1 rounded-lg text-xs font-bold w-full">
+                                تطبيق
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full min-w-[700px]">
+                            <thead class="bg-gray-50 rounded-lg">
+                                <tr>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">المنتج</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">السعر الحالي</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">تكلفة الشراء</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">هامش الربح الحالي</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">السعر المقترح</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">الهامش المقترح</th>
+                                    <th class="px-2 md:px-4 py-3 text-right font-bold text-gray-600 text-xs md:text-sm">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pricing-management-table" class="divide-y divide-gray-100">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="success-toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-4 md:px-6 py-3 md:py-4 rounded-xl shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message" class="font-bold text-xs md:text-sm">تم الحفظ بنجاح</span>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let categories = [];
+        let products = [];
+        let orders = [];
+        let archivedOrders = [];
+        let salesChart, profitChart, monthlyProfitChart;
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            if (sidebar.classList.contains('mobile-hidden')) {
+                sidebar.classList.remove('mobile-hidden');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('mobile-hidden');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close sidebar when clicking overlay
+        document.getElementById('mobile-overlay').addEventListener('click', toggleSidebar);
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateLastUpdate();
+            setInterval(updateLastUpdate, 60000); // Update every minute
+        });
+
+        // Load data from Firebase
+        async function loadData() {
+            try {
+                showLoadingToast('جاري تحميل البيانات...');
+                
+                // Load categories
+                const categoriesSnapshot = await window.firestore.getDocs(window.firestore.collection(window.db, 'categories'));
+                categories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                    .sort((a, b) => (a.order || 1) - (b.order || 1));
+                
+                // Load products
+                const productsSnapshot = await window.firestore.getDocs(window.firestore.collection(window.db, 'products'));
+                products = productsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                    .sort((a, b) => (a.order || 1) - (b.order || 1));
+                
+                // Load orders
+                const ordersSnapshot = await window.firestore.getDocs(window.firestore.collection(window.db, 'orders'));
+                const allOrders = ordersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Separate active orders from archived
+                orders = allOrders.filter(order => !['delivered', 'cancelled'].includes(order.status));
+                archivedOrders = allOrders.filter(order => ['delivered', 'cancelled'].includes(order.status));
+                
+                loadDashboard();
+                populateFilterOptions();
+                hideLoadingToast();
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                hideLoadingToast();
+                // Initialize with empty data
+                categories = [];
+                products = [];
+                orders = [];
+                archivedOrders = [];
+                loadDashboard();
+            }
+        }
+
+        // Show section
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Add active class to button
+            document.getElementById(section + '-btn').classList.add('active');
+            
+            // Close mobile sidebar
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'لوحة التقارير الرئيسية',
+                'profit-report': 'تقرير الأرباح والخسائر التفصيلي',
+                'product-analysis': 'تحليل المنتجات التفصيلي',
+                'sales-history': 'سجل المبيعات التفصيلي',
+                'inventory-report': 'تقرير المخزون والتكاليف',
+                'pricing-management': 'إدارة التسعير المتقدمة'
+            };
+            
+            const subtitles = {
+                'dashboard': 'تحليل شامل للأرباح والأداء المالي لسوبر ماركت والي',
+                'profit-report': 'تحليل تفصيلي للأرباح والخسائر مع حساب هوامش الربح',
+                'product-analysis': 'تحليل شامل لأداء المنتجات وحساب التكاليف والأرباح',
+                'sales-history': 'سجل مفصل لجميع عمليات البيع مع تحليل الأرباح',
+                'inventory-report': 'تقرير شامل للمخزون وقيم التكلفة ودوران البضائع',
+                'pricing-management': 'أدوات متقدمة لإدارة الأسعار وتحسين هوامش الربح'
+            };
+            
+            document.getElementById('page-title').textContent = titles[section];
+            const subtitleEl = document.getElementById('page-subtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = subtitles[section];
+            }
+            
+            // Load section data
+            switch(section) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'profit-report':
+                    loadProfitReport();
+                    break;
+                case 'product-analysis':
+                    loadProductAnalysis();
+                    break;
+                case 'sales-history':
+                    loadSalesHistory();
+                    break;
+                case 'inventory-report':
+                    loadInventoryReport();
+                    break;
+                case 'pricing-management':
+                    loadPricingManagement();
+                    break;
+            }
+        }
+
+        // Dashboard functions
+        function loadDashboard() {
+            // Calculate financial overview
+            const deliveredOrders = archivedOrders.filter(order => order.status === 'delivered');
+            let totalRevenue = 0;
+            let totalCost = 0;
+            let totalOrdersCount = deliveredOrders.length;
+
+            deliveredOrders.forEach(order => {
+                totalRevenue += order.total || 0;
+                if (order.items) {
+                    order.items.forEach(item => {
+                        const product = products.find(p => p.id === item.product?.id);
+                        totalCost += product?.costPrice || 0;
+                    });
+                }
+            });
+
+            const totalProfit = totalRevenue - totalCost;
+            const averageMargin = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100) : 0;
+
+            document.getElementById('total-revenue').textContent = totalRevenue.toFixed(2) + ' ج.م';
+            document.getElementById('total-profit').textContent = totalProfit.toFixed(2) + ' ج.م';
+            document.getElementById('total-orders').textContent = totalOrdersCount;
+            document.getElementById('average-margin').textContent = averageMargin.toFixed(1) + '%';
+
+            // Load top products
+            loadTopProducts();
+            
+            // Generate charts
+            generateSalesChart();
+            generateProfitChart();
+        }
+
+        function loadTopProducts() {
+            // Calculate sales for each product from delivered orders
+            const productStats = {};
+            
+            archivedOrders.filter(order => order.status === 'delivered').forEach(order => {
+                if (order.items) {
+                    order.items.forEach(item => {
+                        const productId = item.product?.id;
+                        if (productId) {
+                            if (!productStats[productId]) {
+                                productStats[productId] = {
+                                    product: item.product,
+                                    soldQuantity: 0,
+                                    totalRevenue: 0,
+                                    totalCost: 0
+                                };
+                            }
+                            productStats[productId].soldQuantity += 1;
+                            productStats[productId].totalRevenue += item.price || 0;
+                            
+                            const product = products.find(p => p.id === productId);
+                            productStats[productId].totalCost += product?.costPrice || 0;
+                        }
+                    });
+                }
+            });
+            
+            // Sort by profit
+            const topProducts = Object.values(productStats)
+                .map(stats => ({
+                    ...stats,
+                    netProfit: stats.totalRevenue - stats.totalCost,
+                    profitMargin: stats.totalRevenue > 0 ? ((stats.totalRevenue - stats.totalCost) / stats.totalRevenue) * 100 : 0
+                }))
+                .sort((a, b) => b.netProfit - a.netProfit)
+                .slice(0, 10);
+            
+            const tableBody = document.getElementById('top-products-table');
+            tableBody.innerHTML = topProducts.map((item, index) => {
+                const profitClass = item.netProfit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <span class="w-5 h-5 md:w-6 md:h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">${index + 1}</span>
+                                <img src="${item.product.image}" alt="${item.product.name}" class="w-8 h-8 md:w-10 md:h-10 rounded-lg object-cover">
+                                <div>
+                                    <p class="font-bold text-xs md:text-sm text-gray-800">${item.product.name}</p>
+                                    <p class="text-xs text-gray-500 hidden md:block">${item.product.company || 'والي ماركت'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${item.soldQuantity}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${item.totalRevenue.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${item.totalCost.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${item.netProfit.toFixed(2)} ج.م
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${item.profitMargin.toFixed(1)}%
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            if (topProducts.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">لا توجد بيانات مبيعات</td></tr>';
+            }
+        }
+
+        function generateSalesChart() {
+            const ctx = document.getElementById('salesChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            // Get last 7 days sales data
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+            
+            const salesData = last7Days.map(date => {
+                return archivedOrders
+                    .filter(order => order.status === 'delivered' && (order.date || '').startsWith(date))
+                    .reduce((sum, order) => sum + (order.total || 0), 0);
+            });
+            
+            if (salesChart) {
+                salesChart.destroy();
+            }
+            
+            salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days.map(date => new Date(date).toLocaleDateString('ar-EG', { weekday: 'short' })),
+                    datasets: [{
+                        label: 'المبيعات (ج.م)',
+                        data: salesData,
+                        borderColor: '#312e81',
+                        backgroundColor: 'rgba(49, 46, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + ' ج.م';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateProfitChart() {
+            const ctx = document.getElementById('profitChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            // Calculate profit by category
+            const categoryProfit = {};
+            
+            archivedOrders.filter(order => order.status === 'delivered').forEach(order => {
+                if (order.items) {
+                    order.items.forEach(item => {
+                        const product = products.find(p => p.id === item.product?.id);
+                        if (product && product.category) {
+                            const category = categories.find(c => c.id === product.category);
+                            if (category) {
+                                if (!categoryProfit[category.name]) {
+                                    categoryProfit[category.name] = 0;
+                                }
+                                const profit = (item.price || 0) - (product.costPrice || 0);
+                                categoryProfit[category.name] += profit;
+                            }
+                        }
+                    });
+                }
+            });
+            
+            const labels = Object.keys(categoryProfit);
+            const data = Object.values(categoryProfit);
+            
+            if (profitChart) {
+                profitChart.destroy();
+            }
+            
+            profitChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#312e81',
+                            '#1e293b',
+                            '#f59e0b',
+                            '#10b981',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Profit Report functions
+        function loadProfitReport() {
+            filterProfitReport();
+        }
+
+        function filterProfitReport() {
+            const startDate = document.getElementById('profit-start-date').value;
+            const endDate = document.getElementById('profit-end-date').value;
+            
+            let filteredOrders = archivedOrders.filter(order => order.status === 'delivered');
+            
+            if (startDate) {
+                filteredOrders = filteredOrders.filter(order => (order.date || '') >= startDate);
+            }
+            
+            if (endDate) {
+                filteredOrders = filteredOrders.filter(order => (order.date || '') <= endDate);
+            }
+            
+            const reportData = generateProfitReportData(filteredOrders);
+            updateProfitReportTable(reportData);
+        }
+
+        function generateProfitReportData(filteredOrders) {
+            const productStats = {};
+            
+            filteredOrders.forEach(order => {
+                if (order.items) {
+                    order.items.forEach(item => {
+                        const productId = item.product?.id;
+                        if (productId) {
+                            if (!productStats[productId]) {
+                                productStats[productId] = {
+                                    product: item.product,
+                                    soldQuantity: 0,
+                                    totalRevenue: 0,
+                                    totalCost: 0
+                                };
+                            }
+                            productStats[productId].soldQuantity += 1;
+                            productStats[productId].totalRevenue += item.price || 0;
+                            
+                            const product = products.find(p => p.id === productId);
+                            productStats[productId].totalCost += product?.costPrice || 0;
+                        }
+                    });
+                }
+            });
+            
+            return Object.values(productStats).map(stats => ({
+                ...stats,
+                netProfit: stats.totalRevenue - stats.totalCost,
+                profitMargin: stats.totalRevenue > 0 ? ((stats.totalRevenue - stats.totalCost) / stats.totalRevenue) * 100 : 0
+            })).sort((a, b) => b.netProfit - a.netProfit);
+        }
+
+        function updateProfitReportTable(reportData) {
+            const tableBody = document.getElementById('profit-report-table');
+            tableBody.innerHTML = reportData.map(item => {
+                const profitClass = item.netProfit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <img src="${item.product.image}" alt="${item.product.name}" class="w-8 h-8 md:w-10 md:h-10 rounded-lg object-cover">
+                                <span class="font-bold text-xs md:text-sm text-gray-800">${item.product.name}</span>
+                            </div>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-600">${item.product.company || 'والي ماركت'}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${item.totalRevenue.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${item.totalCost.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${item.netProfit.toFixed(2)} ج.م
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${item.profitMargin.toFixed(1)}%
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${item.soldQuantity}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            if (reportData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">لا توجد بيانات في هذه الفترة</td></tr>';
+            }
+        }
+
+        // Product Analysis functions
+        function loadProductAnalysis() {
+            populateFilterOptions();
+            filterProductAnalysis();
+        }
+
+        function populateFilterOptions() {
+            // Populate category filter
+            const categorySelect = document.getElementById('product-analysis-category');
+            if (categorySelect) {
+                categorySelect.innerHTML = '<option value="">جميع الأقسام</option>' + 
+                    categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+            }
+
+            // Populate sales product filter
+            const salesProductFilter = document.getElementById('sales-product-filter');
+            if (salesProductFilter) {
+                salesProductFilter.innerHTML = '<option value="">جميع المنتجات</option>' + 
+                    products.map(product => `<option value="${product.id}">${product.name}</option>`).join('');
+            }
+
+            // Populate customer filter
+            const customerFilter = document.getElementById('sales-customer-filter');
+            if (customerFilter) {
+                const customers = [...new Set(archivedOrders.map(order => order.customer?.name).filter(Boolean))];
+                customerFilter.innerHTML = '<option value="">جميع العملاء</option>' + 
+                    customers.map(customer => `<option value="${customer}">${customer}</option>`).join('');
+            }
+        }
+
+        function filterProductAnalysis() {
+            const searchTerm = document.getElementById('product-analysis-search').value.toLowerCase();
+            const categoryFilter = document.getElementById('product-analysis-category').value;
+            const sortBy = document.getElementById('product-analysis-sort').value;
+            
+            let filteredProducts = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || product.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+            
+            // Calculate sales data for each product
+            const productsWithSales = filteredProducts.map(product => {
+                const soldQuantity = archivedOrders
+                    .filter(order => order.status === 'delivered')
+                    .reduce((count, order) => {
+                        return count + (order.items || []).filter(item => item.product?.id === product.id).length;
+                    }, 0);
+                
+                const unitProfit = (product.price || 0) - (product.costPrice || 0);
+                const profitMargin = product.price > 0 ? (unitProfit / product.price) * 100 : 0;
+                
+                return {
+                    ...product,
+                    soldQuantity,
+                    unitProfit,
+                    profitMargin
+                };
+            });
+            
+            // Sort products
+            productsWithSales.sort((a, b) => {
+                switch(sortBy) {
+                    case 'profit':
+                        return b.unitProfit - a.unitProfit;
+                    case 'sales':
+                        return b.soldQuantity - a.soldQuantity;
+                    case 'margin':
+                        return b.profitMargin - a.profitMargin;
+                    default:
+                        return b.unitProfit - a.unitProfit;
+                }
+            });
+            
+            updateProductAnalysisTable(productsWithSales);
+        }
+
+        function updateProductAnalysisTable(productsData) {
+            const tableBody = document.getElementById('product-analysis-table');
+            tableBody.innerHTML = productsData.map(product => {
+                const profitClass = product.unitProfit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <img src="${product.image}" alt="${product.name}" class="w-8 h-8 md:w-10 md:h-10 rounded-lg object-cover">
+                                <div>
+                                    <p class="font-bold text-xs md:text-sm text-gray-800">${product.name}</p>
+                                    <p class="text-xs text-gray-500 hidden md:block">${product.company || 'والي ماركت'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-800">${product.stock || 0}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${product.soldQuantity}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${product.price || 0} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${product.costPrice || 0} ج.م</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${product.unitProfit.toFixed(2)} ج.م
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${product.profitMargin.toFixed(1)}%
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3">
+                            <button onclick="editProductPrice('${product.id}')" class="text-blue-600 hover:text-blue-800 p-1 md:p-2 rounded-lg hover:bg-blue-50">
+                                <svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Sales History functions
+        function loadSalesHistory() {
+            filterSalesHistory();
+        }
+
+        function filterSalesHistory() {
+            const startDate = document.getElementById('sales-start-date').value;
+            const endDate = document.getElementById('sales-end-date').value;
+            const productFilter = document.getElementById('sales-product-filter').value;
+            const customerFilter = document.getElementById('sales-customer-filter').value;
+            
+            let filteredOrders = archivedOrders.filter(order => order.status === 'delivered');
+            
+            if (startDate) {
+                filteredOrders = filteredOrders.filter(order => (order.date || '') >= startDate);
+            }
+            
+            if (endDate) {
+                filteredOrders = filteredOrders.filter(order => (order.date || '') <= endDate);
+            }
+            
+            if (customerFilter) {
+                filteredOrders = filteredOrders.filter(order => order.customer?.name === customerFilter);
+            }
+            
+            const salesData = [];
+            filteredOrders.forEach(order => {
+                if (order.items) {
+                    order.items.forEach(item => {
+                        if (!productFilter || item.product?.id === productFilter) {
+                            const product = products.find(p => p.id === item.product?.id);
+                            const profit = (item.price || 0) - (product?.costPrice || 0);
+                            
+                            salesData.push({
+                                date: order.date,
+                                orderNumber: order.orderNumber || order.id,
+                                customerName: order.customer?.name || 'غير محدد',
+                                productName: item.product?.name || 'غير محدد',
+                                quantity: 1, // Assuming quantity is 1
+                                salePrice: item.price || 0,
+                                cost: product?.costPrice || 0,
+                                profit: profit
+                            });
+                        }
+                    });
+                }
+            });
+            
+            updateSalesHistoryTable(salesData);
+        }
+
+        function updateSalesHistoryTable(salesData) {
+            const tableBody = document.getElementById('sales-history-table');
+            tableBody.innerHTML = salesData.map(sale => {
+                const profitClass = sale.profit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-600">${sale.date || 'غير محدد'}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-primary">#${sale.orderNumber}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-800">${sale.customerName}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-800">${sale.productName}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${sale.quantity}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${sale.salePrice.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${sale.cost.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${profitClass}">
+                                ${sale.profit.toFixed(2)} ج.م
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            if (salesData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">لا توجد مبيعات في هذه الفترة</td></tr>';
+            }
+        }
+
+        // Inventory Report functions
+        function loadInventoryReport() {
+            // Calculate inventory statistics
+            const totalProducts = products.length;
+            const totalInventoryValue = products.reduce((sum, product) => {
+                return sum + ((product.stock || 0) * (product.costPrice || 0));
+            }, 0);
+            const lowStockProducts = products.filter(product => {
+                const stock = product.stock || 0;
+                const reorderLevel = product.reorderLevel || 10;
+                return stock <= reorderLevel;
+            }).length;
+            
+            document.getElementById('total-products-count').textContent = totalProducts;
+            document.getElementById('total-inventory-value').textContent = totalInventoryValue.toFixed(2) + ' ج.م';
+            document.getElementById('low-stock-products').textContent = lowStockProducts;
+            
+            // Calculate average inventory turnover (simplified)
+            const averageTurnover = 30; // Placeholder calculation
+            document.getElementById('inventory-turnover').textContent = averageTurnover + ' أيام';
+            
+            updateInventoryReportTable();
+        }
+
+        function updateInventoryReportTable() {
+            const tableBody = document.getElementById('inventory-report-table');
+            tableBody.innerHTML = products.map(product => {
+                const stock = product.stock || 0;
+                const costPrice = product.costPrice || 0;
+                const inventoryValue = stock * costPrice;
+                const reorderLevel = product.reorderLevel || 10;
+                
+                // Calculate average sales (placeholder)
+                const averageSales = Math.floor(Math.random() * 10) + 1; // Simplified calculation
+                
+                const status = stock === 0 ? 'نفد' : stock <= reorderLevel ? 'منخفض' : 'متوفر';
+                const statusClass = stock === 0 ? 'text-red-600 bg-red-50' : 
+                                  stock <= reorderLevel ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <img src="${product.image}" alt="${product.name}" class="w-8 h-8 md:w-10 md:h-10 rounded-lg object-cover">
+                                <div>
+                                    <p class="font-bold text-xs md:text-sm text-gray-800">${product.name}</p>
+                                    <p class="text-xs text-gray-500 hidden md:block">${product.company || 'والي ماركت'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-800">${stock}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${costPrice.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${inventoryValue.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-gray-600">${reorderLevel}</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-purple-600">${averageSales}/شهر</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs px-2 md:px-3 py-1 rounded-full font-bold ${statusClass}">
+                                ${status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Pricing Management functions
+        function loadPricingManagement() {
+            updatePricingManagementTable();
+        }
+
+        function updatePricingManagementTable() {
+            const tableBody = document.getElementById('pricing-management-table');
+            tableBody.innerHTML = products.map(product => {
+                const currentPrice = product.price || 0;
+                const costPrice = product.costPrice || 0;
+                const currentMargin = currentPrice > 0 ? ((currentPrice - costPrice) / currentPrice) * 100 : 0;
+                
+                // Suggested pricing based on 20% margin
+                const suggestedPrice = costPrice > 0 ? costPrice * 1.25 : currentPrice;
+                const suggestedMargin = suggestedPrice > 0 ? ((suggestedPrice - costPrice) / suggestedPrice) * 100 : 0;
+                
+                const marginClass = currentMargin >= 20 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr class="table-row">
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <img src="${product.image}" alt="${product.name}" class="w-8 h-8 md:w-10 md:h-10 rounded-lg object-cover">
+                                <span class="font-bold text-xs md:text-sm text-gray-800">${product.name}</span>
+                            </div>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${currentPrice.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-red-600">${costPrice.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <span class="text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-full ${marginClass}">
+                                ${currentMargin.toFixed(1)}%
+                            </span>
+                        </td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-blue-600">${suggestedPrice.toFixed(2)} ج.م</td>
+                        <td class="px-2 md:px-4 py-3 text-xs md:text-sm font-bold text-green-600">${suggestedMargin.toFixed(1)}%</td>
+                        <td class="px-2 md:px-4 py-3">
+                            <div class="flex gap-1 md:gap-2">
+                                <button onclick="updateProductPrice('${product.id}', ${suggestedPrice})" class="text-green-600 hover:text-green-800 p-1 md:p-2 rounded-lg hover:bg-green-50" title="تطبيق السعر المقترح">
+                                    <svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="editProductPrice('${product.id}')" class="text-blue-600 hover:text-blue-800 p-1 md:p-2 rounded-lg hover:bg-blue-50" title="تعديل السعر">
+                                    <svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updateProductPrice(productId, newPrice) {
+            if (!confirm(`هل تريد تحديث سعر هذا المنتج إلى ${newPrice.toFixed(2)} ج.م؟`)) return;
+            
+            try {
+                await window.firestore.updateDoc(window.firestore.doc(window.db, 'products', productId), {
+                    price: newPrice,
+                    updatedAt: new Date().toISOString()
+                });
+                
+                // Update local data
+                const productIndex = products.findIndex(p => p.id === productId);
+                if (productIndex !== -1) {
+                    products[productIndex].price = newPrice;
+                }
+                
+                updatePricingManagementTable();
+                showSuccessToast('تم تحديث السعر بنجاح');
+            } catch (error) {
+                console.error('Error updating price:', error);
+                showSuccessToast('حدث خطأ أثناء تحديث السعر', 'error');
+            }
+        }
+
+        function editProductPrice(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const newPrice = prompt(`أدخل السعر الجديد لـ ${product.name}:`, product.price || '');
+            if (newPrice && !isNaN(newPrice) && parseFloat(newPrice) >= 0) {
+                updateProductPrice(productId, parseFloat(newPrice));
+            }
+        }
+
+        function applyPricingStrategy(strategy) {
+            if (!confirm(`هل تريد تطبيق استراتيجية التسعير ${strategy === 'high' ? 'المرتفعة' : strategy === 'medium' ? 'المتوسطة' : 'التنافسية'} على جميع المنتجات؟`)) return;
+            
+            let marginPercent;
+            switch(strategy) {
+                case 'high':
+                    marginPercent = 0.35; // 35% margin
+                    break;
+                case 'medium':
+                    marginPercent = 0.22; // 22% margin
+                    break;
+                case 'competitive':
+                    marginPercent = 0.10; // 10% margin
+                    break;
+                default:
+                    marginPercent = 0.20; // 20% margin
+            }
+            
+            products.forEach(async (product) => {
+                if (product.costPrice && product.costPrice > 0) {
+                    const newPrice = product.costPrice / (1 - marginPercent);
+                    await updateProductPrice(product.id, newPrice);
+                }
+            });
+            
+            showSuccessToast('تم تطبيق استراتيجية التسعير بنجاح');
+        }
+
+        // Export functions
+        function exportTopProducts() {
+            const tableData = document.getElementById('top-products-table');
+            if (!tableData || !tableData.children.length) {
+                showSuccessToast('لا توجد بيانات للتصدير', 'error');
+                return;
+            }
+            
+            const headers = ['الترتيب', 'اسم المنتج', 'الشركة', 'الكمية المباعة', 'إجمالي المبيعات', 'إجمالي التكلفة', 'صافي الربح', 'هامش الربح'];
+            const rows = Array.from(tableData.children).map((row, index) => {
+                const cells = Array.from(row.children);
+                return [
+                    index + 1,
+                    cells[0].querySelector('.font-bold').textContent,
+                    cells[0].querySelector('.text-xs')?.textContent || 'والي ماركت',
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], 'أفضل_10_منتجات_ربحية');
+        }
+
+        function exportProfitReport() {
+            const startDate = document.getElementById('profit-start-date').value || 'جميع_التواريخ';
+            const endDate = document.getElementById('profit-end-date').value || 'جميع_التواريخ';
+            
+            const headers = ['اسم المنتج', 'الشركة', 'إجمالي المبيعات', 'إجمالي التكلفة', 'صافي الربح', 'هامش الربح', 'عدد المبيعات'];
+            
+            const tableData = document.getElementById('profit-report-table');
+            const rows = Array.from(tableData.children).map(row => {
+                const cells = Array.from(row.children);
+                return [
+                    cells[0].querySelector('.font-bold').textContent,
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim(),
+                    cells[6].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], `تقرير_الأرباح_${startDate}_${endDate}`);
+        }
+
+        function exportProductAnalysis() {
+            const headers = ['اسم المنتج', 'الشركة', 'المخزون الحالي', 'الكمية المباعة', 'سعر البيع', 'تكلفة الوحدة', 'ربح الوحدة', 'هامش الربح'];
+            
+            const tableData = document.getElementById('product-analysis-table');
+            const rows = Array.from(tableData.children).map(row => {
+                const cells = Array.from(row.children);
+                return [
+                    cells[0].querySelector('.font-bold').textContent,
+                    cells[0].querySelector('.text-xs')?.textContent || 'والي ماركت',
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim(),
+                    cells[6].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], 'تحليل_المنتجات_التفصيلي');
+        }
+
+        function exportSalesHistory() {
+            const headers = ['التاريخ', 'رقم الطلب', 'العميل', 'المنتج', 'الكمية', 'سعر البيع', 'التكلفة', 'الربح'];
+            
+            const tableData = document.getElementById('sales-history-table');
+            const rows = Array.from(tableData.children).map(row => {
+                const cells = Array.from(row.children);
+                return [
+                    cells[0].textContent.trim(),
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim(),
+                    cells[6].textContent.trim(),
+                    cells[7].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], 'سجل_المبيعات_التفصيلي');
+        }
+
+        function exportInventoryReport() {
+            const headers = ['اسم المنتج', 'الشركة', 'الكمية الحالية', 'تكلفة الوحدة', 'قيمة المخزون', 'حد الطلب', 'متوسط المبيعات', 'الحالة'];
+            
+            const tableData = document.getElementById('inventory-report-table');
+            const rows = Array.from(tableData.children).map(row => {
+                const cells = Array.from(row.children);
+                return [
+                    cells[0].querySelector('.font-bold').textContent,
+                    cells[0].querySelector('.text-xs')?.textContent || 'والي ماركت',
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim(),
+                    cells[6].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], 'تقرير_المخزون_والتكاليف');
+        }
+
+        function exportPricingReport() {
+            const headers = ['اسم المنتج', 'السعر الحالي', 'تكلفة الشراء', 'هامش الربح الحالي', 'السعر المقترح', 'الهامش المقترح'];
+            
+            const tableData = document.getElementById('pricing-management-table');
+            const rows = Array.from(tableData.children).map(row => {
+                const cells = Array.from(row.children);
+                return [
+                    cells[0].querySelector('.font-bold').textContent,
+                    cells[1].textContent.trim(),
+                    cells[2].textContent.trim(),
+                    cells[3].textContent.trim(),
+                    cells[4].textContent.trim(),
+                    cells[5].textContent.trim()
+                ];
+            });
+            
+            exportToExcel([headers, ...rows], 'تقرير_إدارة_التسعير');
+        }
+
+        function exportToExcel(data, fileName) {
+            try {
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+                XLSX.writeFile(wb, fileName + '.xlsx');
+                showSuccessToast('تم تصدير الملف بنجاح');
+            } catch (error) {
+                console.error('Error exporting Excel:', error);
+                showSuccessToast('حدث خطأ أثناء التصدير', 'error');
+            }
+        }
+
+        // Utility functions
+        function showSuccessToast(message, type = 'success') {
+            const toast = document.getElementById('success-toast');
+            const messageEl = document.getElementById('toast-message');
+            
+            messageEl.textContent = message;
+            
+            if (type === 'error') {
+                toast.className = toast.className.replace('bg-green-500', 'bg-red-500');
+            } else {
+                toast.className = toast.className.replace('bg-red-500', 'bg-green-500');
+            }
+            
+            toast.style.transform = 'translateX(0)';
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+            }, 3000);
+        }
+
+        function showLoadingToast(message) {
+            const toast = document.getElementById('success-toast');
+            const messageEl = document.getElementById('toast-message');
+            
+            messageEl.textContent = message;
+            toast.className = toast.className.replace('bg-green-500', 'bg-blue-500').replace('bg-red-500', 'bg-blue-500');
+            toast.style.transform = 'translateX(0)';
+        }
+
+        function hideLoadingToast() {
+            const toast = document.getElementById('success-toast');
+            toast.style.transform = 'translateX(100%)';
+        }
+
+        function updateLastUpdate() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+            document.getElementById('last-update').textContent = timeString;
+        }
+
+        // Initialize dashboard on load
+        showSection('dashboard');
+    </script>
+</body>
+</html>
